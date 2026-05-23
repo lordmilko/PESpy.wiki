@@ -2,6 +2,7 @@
 
 * [[Home]]
 * [[Installation]]
+* [[Design Philosophy]]
 
 ## User Guide
 
