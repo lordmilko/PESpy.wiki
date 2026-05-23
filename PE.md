@@ -37,3 +37,28 @@ Following these headers are the sections containing the actual code and data of 
 | .rsrc   | The Resource Table Directory, which in turn contains the various resources embedded within the PE File
 | .reloc  | The Base Relocation Table Directory, containing `IMAGE_BASE_RELOCATION` entries
 | Overlay | Data that exists after the last section explicitly listed in the file. The data in this section is not considered part of the program and won't be loaded into memory when the program runs. Commonly contains `WIN_CERTIFICATE` entries (i.e. certificates) and OMF CodeView data
+
+## Opening PE Files
+
+Files on disk can be opened via the `PEFile.FromFile` method
+
+```c#
+using var peFile = PEFile.FromFile("C:\\Windows\\system32\\ntdll.dll");
+```
+
+You can open a file in a remote process via the `PEFile.FromProcess` method.
+
+```c#
+using var peFile = PEFile.FromProcess(processId: 1001, moduleName: "ntdll");
+```
+
+Unless you specifically need to read something out of the memory of the process (such as the Import Address Table), it is more efficient to use `PEFile.FromFile`, as this allows memory mapping the file straight from disk. `PEFile.FromProcess` only supports live processes running on Windows. If you need to read a `PEFile` out of a custom data source, you can do so using either `PEFile.FromStream` (which takes a `Stream` or `PEFile.FromMemory` (which takes a custom `IMemoryAccessor`
+
+If you have the `SymStoreKey` that is associated with a given PE File, you can pass this to the `PEFile.FromKey` method which will helpfully attempt to locate and open the file for you from your symbol path.
+
+```c#
+var key = new SymStoreKey("coreclr.pdb/75099299D3D948A68B594FC4439DFA521/coreclr.pdb");
+using var peFile = PEFile.FromKey(key);
+```
+
+`PEFile.FromFile` also supports directly opening compressed files that you may find on Windows installation media (`*.dl_` files, etc). PESpy currently only supports opening *SZDD* compressed files. *KWAJ* files are not yet supported. For information on opening files contained in ISOs, please see [[Detector]].
