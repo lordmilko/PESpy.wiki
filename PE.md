@@ -1,3 +1,13 @@
+### Contents
+
+* [Introduction](#introduction)
+* [C#](#c)
+    * [Opening PE Files](#opening-pe-files)
+    * [File Overviews](#file-overviews)
+* [PowerShell](#powershell)
+    * [Opening PE Files](#opening-pe-files-1)
+    * [File Overviews](#file-overviews-1)
+
 ## Introduction
 
 Portable Executable (PE) files contain 32-bit or 64-bit code, and are the *de facto* format for representing programs in all modern versions of Windows. PE files were first introduced in 1993 as part of Windows NT 3.1, replacing the older 16-bit [[NE]] file format. The following illustration gives an idea as to what a PE File looks like (taken from `kernel32.dll` on Windows 11)
@@ -38,7 +48,9 @@ Following these headers are the sections containing the actual code and data of 
 | .reloc  | The Base Relocation Table Directory, containing `IMAGE_BASE_RELOCATION` entries
 | Overlay | Data that exists after the last section explicitly listed in the file. The data in this section is not considered part of the program and won't be loaded into memory when the program runs. Commonly contains `WIN_CERTIFICATE` entries (i.e. certificates) and OMF CodeView data
 
-## Opening PE Files
+## C#
+
+### Opening Files
 
 Files on disk can be opened via the `PEFile.FromFile` method
 
@@ -62,3 +74,73 @@ using var peFile = PEFile.FromKey(key);
 ```
 
 `PEFile.FromFile` also supports directly opening compressed files that you may find on Windows installation media (`*.dl_` files, etc). PESpy currently only supports opening *SZDD* compressed files. *KWAJ* files are not yet supported. For information on opening files contained in ISOs, please see [[Detector]].
+
+### File Overviews
+
+A lot of useful identifying information can be found spread all over a PE File. PESpy allows you to get a high level overview of the key identifying characteristics of a PE File via the `PEFileOverview` class.
+
+```c#
+var overview = new PEFileOverview(peFile, peFile.GetSymbolAccessor());
+```
+
+Key information that the overview contains includes
+
+* File Architecture
+* Subsystem
+* Image, Subsystem and OS versions
+* Linker Version (from both IMAGE_OPTIONAL_HEADER and Rich Header)
+* Compiler Backends, Languages and Toolset Versions (from Rich Headers)
+* Entry Point (either native or managed, and includes symbol name)
+* .NET TargetFrameworkAttribute
+* .NET DebuggableAttribute
+* NativeAOT header versions
+* Whether we're an AppHost  and/or a Single File App
+* Whether we're managed/NGEN/R2R and the versions of these associated headers if we are
+* CodeView/symbol information
+* .NET Platform Target; (whether it's AnyCPU, 32-bit preferred, etc)
+
+To begin pulling individual data structures from a PE File, see [Exports](0.-Export-Table)
+
+## PowerShell
+
+### Opening PE Files
+
+Files can be opened via the `Get-PEFile` cmdlet
+
+```powershell
+Get-PEFile C:\Windows\\system32\\ntdll.dll
+```
+
+### File Overviews
+
+A high level overview of the key identifying characteristics of a PE File can be retrieved by invoking `Get-PEFile` with the optional `-Overview` parameter. A snippet of some of the information that this command emits is as follows
+
+```powershell
+C:\> Get-PEFile C:\Windows\system32\WindowsPowerShell\v1.0\powershell.exe -Overview
+
+FileKind                   : PE
+Is64Bit                    : True
+Machine                    : IMAGE_FILE_MACHINE_AMD64
+Subsystem                  : IMAGE_SUBSYSTEM_WINDOWS_CUI
+EntryPoint                 : wmainCRTStartup (0x4EB0)
+ImageVersion               : 10.0
+LinkerVersion              : Visual Studio 2022 (17.0) (14.30)
+RichLinkerVersion          : LINK 14.30.30795
+RichLinkerProdID           : prodidLinker1400
+SubsystemVersion           : Windows 10 (10.00)
+OSVersion                  : Windows 10 (10.00)
+RichCompilerBackend        : {C2 19.30.30795, C2 (POGO_O) 19.30.30795}
+RichLanguage               : {ASM, C, CPP}
+RichToolsetVersion         : {VS 2008 9.0 RTM, VS 2008 9.0 SP1, VS 2022 17.0 PSDK}
+PDBFile                    : {powershell.pdb}
+CodeViewSig                : RSDS
+DBGFile                    :
+LocalSymbolFile            : c:\symbols\powershell.pdb\3B78977641C4519FC9B0A324126827751\powershell.pdb
+HasEmbeddedPortablePDB     : False
+HasEmbeddedCoffSymbols     : False
+HasEmbeddedCodeViewSymbols : False
+IsReproducible             : True
+...
+```
+
+To begin pulling individual data structures from a PE File, see [Exports](0.-Export-Table)
