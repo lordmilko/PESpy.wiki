@@ -66,7 +66,7 @@ using var peFile = PEFile.FromProcess(processId: 1001, moduleName: "ntdll");
 
 Unless you specifically need to read something out of the memory of the process (such as the Import Address Table), it is more efficient to use `PEFile.FromFile`, as this allows memory mapping the file straight from disk. `PEFile.FromProcess` only supports live processes running on Windows. If you need to read a `PEFile` out of a custom data source, you can do so using either `PEFile.FromStream` (which takes a `Stream` or `PEFile.FromMemory` (which takes a custom `IMemoryAccessor`
 
-If you have the `SymStoreKey` that is associated with a given PE File, you can pass this to the `PEFile.FromKey` method which will helpfully attempt to locate and open the file for you from your symbol path.
+If you have the `SymStoreKey` that encapsulates the symbol server index of a given PE File, you can pass this to the `PEFile.FromKey` method which will helpfully attempt to locate and open the file for you from your symbol path.
 
 ```c#
 var key = new SymStoreKey("coreclr.pdb/75099299D3D948A68B594FC4439DFA521/coreclr.pdb");
@@ -110,6 +110,14 @@ Files can be opened via the `Get-PEFile` cmdlet
 ```powershell
 Get-PEFile C:\Windows\\system32\\ntdll.dll
 ```
+
+If you have the symbol server index of a given PE File, you instead can specify this to the `-Index` parameter
+
+```powershell
+Get-PEFile -Index "coreclr.pdb/75099299D3D948A68B594FC4439DFA521/coreclr.pdb"
+```
+
+PESpy will automatically attempt to locate the file with the specified index on your symbol server, downloading it from `msdl.microsoft.com` if necessary.
 
 ### File Overviews
 
