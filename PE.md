@@ -3,9 +3,11 @@
 * [Introduction](#introduction)
 * [C#](#c)
     * [Opening PE Files](#opening-pe-files)
+    * [Working With Headers](#working-with-headers)
     * [File Overviews](#file-overviews)
 * [PowerShell](#powershell)
     * [Opening PE Files](#opening-pe-files-1)
+    * [Working With Headers](#working-with-headers-1)
     * [File Overviews](#file-overviews-1)
 
 ## Introduction
@@ -75,6 +77,32 @@ using var peFile = PEFile.FromKey(key);
 
 `PEFile.FromFile` also supports directly opening compressed files that you may find on Windows installation media (`*.dl_` files, etc). PESpy currently only supports opening *SZDD* compressed files. *KWAJ* files are not yet supported. For information on opening files contained in ISOs, please see [[Detector]].
 
+### Working With Headers
+
+PESpy's philosophy is to show you the truth of what data structures are contained within a file, and not hide anything from you. If you're reading this article, you've likely had to do some basic PE File parsing yourself previously; you're probably well acquainted with what an [IMAGE_OPTIONAL_HEADER](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-image_optional_header32) is. But I bet you have no idea what a [PEHeader](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.portableexecutable.peheader) entails. Is it an amalgamation of one or more entities? Which properties does it have? ...which properties does it *not* have? To understand what this abstraction exactly *is*, you now need to reverse engineer it to see how it relates to the mental model you already have.
+
+PESpy relentlessly tries to show you the native representation of entities wherever possible. A native entity like `IMAGE_OPTIONAL_HEADER` is modelled as a nicely named managed entity: `ImageOptionalHeader`. The fields of structs should ideally exactly match their native counterparts, however in extreme examples where fields are outrageously obtuse (try and guess what `mpspnpnSt` means) has this rule been broken; in these scenarios however the XmlDocs make clear what the original struct name is.
+
+```c#
+ImageDosHeader dosHeader = peFile.DosHeader;
+ImageSectionHeader[] sectionHeaders = peFile.SectionHeaders;
+
+/* Since there isn't really anything of interest on the peFile.NtHeaders entity directly,
+ * for convenience PESpy provides forwarder properties to get at the IMAGE_NT_HEADERS.FileHeader
+ * and IMAGE_NT_HEADERS.OptionalHeader directly */
+ImageFileHeader fileHeader = peFile.FileHeader;
+ImageOptionalHeader optionalHeader = peFile.OptionalHeader;
+```
+
+The two most common pieces of information you will likely need to pull from a PE File are the `ImageBase` and `SizeOfImage`.
+
+```c#
+var imageBase = peFile.OptionalHeader.ImageBase;
+var sizeOfImage = peFile.OptionalHeader.SizeOfImage;
+```
+
+Most entities in PESpy are lazy; they store a pointer internally and will try and avoid computing complex members until those members are explicitly requested for.
+
 ### File Overviews
 
 A lot of useful identifying information can be found spread all over a PE File. PESpy allows you to get a high level overview of the key identifying characteristics of a PE File via the `PEFileOverview` class.
@@ -111,6 +139,20 @@ Files can be opened via the `Get-PEFile` cmdlet
 Get-PEFile C:\Windows\\system32\\ntdll.dll
 ```
 
+You don't need to specify a full path to `Get-PEFile`. As long as the file exists on the `PATH`, `Get-PEFile` will be able to open it
+
+```powershell
+Get-PEFile powershell.exe
+```
+
+`Get-PEFile` can be combined with the `Get-ChildItem` cmdlet to open all files in a given directory
+
+```powershell
+gci . | Get-PEFile
+```
+
+When interacting with PE Files in PowerShell, it's common that you might repeat the same basic commands multiple times, making minor adjustments to get the exact query you're after. To deal with this, `Get-PEFile` stores a weak reference between the file path you specified and the file that it opened. Attempting to "open" the same file multiple times will reuse the existing open file. The file will be closed when it is GC'd and you are not holding any remaining references to it or any of its associated entities.
+
 If you have the symbol server index of a given PE File, you instead can specify this to the `-Index` parameter
 
 ```powershell
@@ -118,6 +160,17 @@ Get-PEFile -Index "coreclr.pdb/75099299D3D948A68B594FC4439DFA521/coreclr.pdb"
 ```
 
 PESpy will automatically attempt to locate the file with the specified index on your symbol server, downloading it from `msdl.microsoft.com` if necessary.
+
+### Working With Headers
+
+`Get-PEFile` returns a `PEFile` object. As such, its usage is identical to the C# API described above
+
+```powershell
+C:\> $peFile = Get-PEFile C:\Windows\\system32\\ntdll.dll
+C:\> $peFile.OptionalHeader.SizeOfImage
+
+2191360
+```
 
 ### File Overviews
 
