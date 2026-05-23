@@ -40,6 +40,7 @@
         * [[Ready To Run]]
         * [[Single File App]]
         * [[Native AOT]]
+    * [[MSTAT]]
     * [[RPC]]
     * [[RTTI]]
     * [[VB]]
