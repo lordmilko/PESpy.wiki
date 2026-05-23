@@ -127,7 +127,7 @@ Key information that the overview contains includes
 * CodeView/symbol information
 * .NET Platform Target; (whether it's AnyCPU, 32-bit preferred, etc)
 
-To begin pulling individual data structures from a PE File, see [Exports](0.-Export-Table)
+To begin pulling interesting data structures from a PE File, see [Exports](0.-Export-Table)
 
 ## PowerShell
 
@@ -204,4 +204,4 @@ IsReproducible             : True
 ...
 ```
 
-To begin pulling individual data structures from a PE File, see [Exports](0.-Export-Table)
+To begin pulling interesting data structures from a PE File, see [Exports](0.-Export-Table)
