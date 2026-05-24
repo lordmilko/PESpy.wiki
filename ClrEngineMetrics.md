@@ -9,7 +9,7 @@ In .NET Framework, when you want to debug a managed application you can easily d
 
 This all works because there is a global DLL `mscoree.dll` that is able to dispatch to the desired `mscoreei.dll` to create your `ICorDebug` interface before the process has even started.
 
-However, in .NET Core it's a completely different story. There is no global DLL for you to talk to; in fact, a .NET Core doesn't even know where its runtime even is until `hostfxr` locates it. As such, in order to debug .NET Core programs, a strategy is needed to facilitate a *delayed attach*, wherein the process will continue to startup normally, but then as soon as `coreclr.dll` is loaded, the debugger be notified and given an opportunity to attach to the process. And central to this process are the `CLR_ENGINE_METRICS`.
+However, in .NET Core it's a completely different story. There is no global DLL for you to talk to; we have no idea which `mscordbi` we're supposed to be using. In fact .NET Core process doesn't even know where its runtime is until `hostfxr` locates it during startup. As such, in order to debug .NET Core programs, a strategy is needed to facilitate a *delayed attach*, wherein the process will continue to startup normally, but then as soon as `coreclr.dll` is loaded, the debugger be notified and given an opportunity to attach to the process. And central to this process is the `CLR_ENGINE_METRICS` entity.
 
 1. Your debugger launches the target process with flag `CREATE_SUSPENDED`, allowing you to get the PID of the process without it running away from you
 2. Your debugger then calls `dbgshim!GetStartupNotificationEvent`. This creates a global *TelestoStartupEvent* that includes the debuggee's PID in it
