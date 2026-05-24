@@ -70,7 +70,7 @@ if (productInfo != null)
 The Rich Header items of a PE File can be enumerated via the `Get-RichHeader` cmdlet
 
 ```powershell
-Get-RichHeader -Path kernel32.dll
+C:\> Get-RichHeader -Path kernel32.dll
 
 ProdId                 BuildId   CompID Count ProductInfo
 ------                 -------   ------ ----- -----------
