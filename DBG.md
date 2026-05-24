@@ -93,13 +93,14 @@ This tells us a lot about the format of a `*.dbg` file
 
 * The file begins with an `IMAGE_SEPARATE_DEBUG_HEADER`, which is an amalgamation of the key pieces of information found in the `IMAGE_FILE_HEADER` and `IMAGE_OPTIONAL_HEADER`
 * An `IMAGE_SECTION_HEADER` is then listed for each section in the original PE File
+* If there were any exports in the original PE File, these would also be listed
 * Finally followed by all of the various entities that existed in the original overlay
 
 There is an implicit assumption here that *debug data will be in the overlay*. This may have been guaranteed in older versions of MSVC, but these days debug data can be found just about anywhere, which isn't really a problem thanks to the fact that `*.dbg` files are no longer produced.
 
 ## C#
 
-`*.dbg` files can be opened via the `DBGFile.FromFile` method
+`*.dbg` files can be opened via the `DBGFile.FromFile` method. From here, the entire contents of the file are exposed via the `DebugHeader`, `SectionHeaders`, `ExportedNames` and `DebugTable` properties. The following snippet shows how to open a `*.dbg` file and print
 
 ```c#
 using static PESpy.IMAGE_DEBUG_TYPE;
@@ -116,9 +117,9 @@ if (debugTable != null)
         {
              * There are several types of CodeView data that may be present in a debug directory;
              * The ICodeViewData interface can be used to gain access to the CodeView Signature that
-             * will tell you what type of data we're dealing with, but in the case of all modern EXE files
-             * codeview data is always RSDSI */
-            var rdsi = (RSDSI) entry.Data;
+             * will tell you what type of data we're dealing with, but if you're dealing with a *.dbg file,
+              * odds are it's got a NB10 entry pointing to a PDB file */
+            var rdsi = (NB10I) entry.Data;
             Console.WriteLine(rsdsi.Path);
         }
     }
