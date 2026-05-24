@@ -7,6 +7,7 @@
     * [File Overviews](#file-overviews)
 * [PowerShell](#powershell)
     * [Opening PE Files](#opening-pe-files-1)
+    * [Finding PE Files](#finding-pe-files)
     * [Working With Headers](#working-with-headers-1)
     * [File Overviews](#file-overviews-1)
 
@@ -170,6 +171,16 @@ C:\> $peFile = Get-PEFile C:\Windows\\system32\\ntdll.dll
 C:\> $peFile.OptionalHeader.SizeOfImage
 
 2191360
+```
+
+### Finding PE Files
+
+Suppose you want to find a particular PE File that has a certain entity value within it. While you *could* potentially do this with `Get-PEFile`, this will result in opening a lot of files that won't automatically close. A much faster option is to leverage the `Find-PEFile` cmdlet. Given a directory and a `ScriptBlock`, `Find-PEFile` will automatically locate all PE Files for which the expression holds true
+
+```c#
+# Find all PE Files under system32 that contain an IMAGE_DEBUG_DIRECTORY entry of type IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS
+
+C:\> Find-PEFile C:\Windows\systgem32 { $_.DebugTable | where Type -eq "IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS" }
 ```
 
 ### File Overviews
