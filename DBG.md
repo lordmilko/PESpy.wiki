@@ -118,7 +118,7 @@ if (debugTable != null)
              * There are several types of CodeView data that may be present in a debug directory;
              * The ICodeViewData interface can be used to gain access to the CodeView Signature that
              * will tell you what type of data we're dealing with, but if you're dealing with a *.dbg file,
-              * odds are it's got a NB10 entry pointing to a PDB file */
+             * odds are it's got a NB10 entry pointing to a PDB file */
             var rdsi = (NB10I) entry.Data;
             Console.WriteLine(rsdsi.Path);
         }
