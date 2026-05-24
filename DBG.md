@@ -61,7 +61,34 @@ If we take a look inside the `.rdata` section, we see the following
     0xC0D0-0xC0EB | IMAGE_DEBUG_DIRECTORY (IMAGE_DEBUG_TYPE_COFF)     |     0xC0D0-0xC0EB | IMAGE_DEBUG_DIRECTORY (IMAGE_DEBUG_TYPE_MISC)
     0xC0EC-0xC107 | IMAGE_DEBUG_DIRECTORY (IMAGE_DEBUG_TYPE_MISC)     |
     0xC108-0xC123 | IMAGE_DEBUG_DIRECTORY (IMAGE_DEBUG_TYPE_CODEVIEW) |
-0xC124-0xC133 | [Data] Bytes (16)                                     | 0xC0EC-0xC133 | [Data] Bytes (72)
+0xC124-0xC133 | [Data] Bytes (16)                                     | 0xC0EC-0xC133  | [Data] Bytes (72)
 0xC134-0xCD28 | Strings (184)                                         | {0xC134-0xCD28 | Strings (184)
 ```
-All of the data surrounding the Debug Table Directory is still the same...but the number of unknown bytes after the end of the Debug Table Directory has now increased! Essentially, `SplitSymbols` has simply monkey patched the `IMAGE_OPTIONAL_DATA.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].Size` to reflect the reduced size. The fact that these entries have been stripped is reflected in the `IMAGE_FILE_HEADER.Characteristics` field via the `IMAGE_FILE_DEBUG_STRIPPED` flag
+All of the data surrounding the Debug Table Directory is still the same...but the number of unknown bytes after the end of the Debug Table Directory has now increased! Essentially, `SplitSymbols` has simply monkey patched the `IMAGE_OPTIONAL_DATA.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].Size` to reflect the reduced size. The fact that these entries have been stripped is reflected in the `IMAGE_FILE_HEADER.Characteristics` field via the `IMAGE_FILE_DEBUG_STRIPPED` flag.
+
+Taking a look inside the resulting `*.dbg` file, we see the following
+
+```
+0x0-0x2F      | IMAGE_SEPARATE_DEBUG_HEADER
+0x30-0x57     | IMAGE_SECTION_HEADER .text
+0x58-0x7F     | IMAGE_SECTION_HEADER .rdata
+0x80-0xA7     | IMAGE_SECTION_HEADER .data
+0xA8-0xC3     | IMAGE_DEBUG_DIRECTORY (IMAGE_DEBUG_TYPE_COFF)
+0xC4-0xDF     | IMAGE_DEBUG_DIRECTORY (IMAGE_DEBUG_TYPE_MISC)
+0xE0-0xFB     | IMAGE_DEBUG_DIRECTORY (IMAGE_DEBUG_TYPE_CODEVIEW)
+0xFC-0xFF     | [Padding] Bytes (4)
+0x100-0x11F   | IMAGE_COFF_SYMBOLS_HEADER
+0x120-0x7FFD  | Coff Symbol Table
+0x7FFE-0x7FFF | [Padding] Bytes (2)
+0x8000-0x801D | IMAGE_DEBUG_MISC
+0x801E-0x810F | [Padding] Bytes (242)
+0x8110-0x812B | NB10I
+```
+
+This tells us a lot about the format of a `*.dbg` file
+
+* The file begins with an `IMAGE_SEPARATE_DEBUG_HEADER`, which is an amalgamation of the key pieces of information found in the `IMAGE_FILE_HEADER` and `IMAGE_OPTIONAL_HEADER`
+* An `IMAGE_SECTION_HEADER` is then listed for each section in the original PE File
+* Finally followed by all of the various entities that existed in the original overlay
+
+There is an implicit assumption here that *debug data will be in the overlay*. This may have been guaranteed in older versions of MSVC, but these days debug data can be found just about anywhere, which isn't really a problem thanks to the fact that `*.dbg` files are no longer produced.
