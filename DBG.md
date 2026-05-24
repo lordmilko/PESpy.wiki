@@ -1,3 +1,7 @@
+* [Introduction](#introduction)
+* [C#](#c)
+* [PowerShell](#powershell)
+
 ## Introduction
 
 In PE Files, information that may be of use to debuggers can be found in the Debug Table Directory. However, this data can sometimes to take up a lot of space, inflating the size of the PE File. To deal with this, older versions of MSVC contained a facility to "split" a PE File in two; all of the debug information is moved to a separate `*.dbg` file, and the PE File is patched and to point to this `*.dbg` file and then *truncated*, thereby saving space.
@@ -92,3 +96,31 @@ This tells us a lot about the format of a `*.dbg` file
 * Finally followed by all of the various entities that existed in the original overlay
 
 There is an implicit assumption here that *debug data will be in the overlay*. This may have been guaranteed in older versions of MSVC, but these days debug data can be found just about anywhere, which isn't really a problem thanks to the fact that `*.dbg` files are no longer produced.
+
+## C#
+
+`*.dbg` files can be opened via the `DBGFile.FromFile` method
+
+```c#
+using static PESpy.IMAGE_DEBUG_TYPE;
+
+using var dbgFile = DBGFile.FromFile("C:\\TestApp.dbg");
+
+ImageDebugDirectory[]? debugTable = dbgFile.DebugTable;
+
+if (debugTable != null)
+{
+    foreach (ImageDebugDirectory entry in debugTable)
+    {
+        if (entry.Type == IMAGE_DEBUG_TYPE_CODEVIEW)
+        {
+             * There are several types of CodeView data that may be present in a debug directory;
+             * The ICodeViewData interface can be used to gain access to the CodeView Signature that
+             * will tell you what type of data we're dealing with, but in the case of all modern EXE files
+             * codeview data is always RSDSI */
+            var rdsi = (RSDSI) entry.Data;
+            Console.WriteLine(rsdsi.Path);
+        }
+    }
+}
+```
