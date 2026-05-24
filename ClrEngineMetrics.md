@@ -1,6 +1,6 @@
 ## Introduction
 
-In .NET Framework, when you want to debug a managed application you can do easily by executing the following steps
+In .NET Framework, when you want to debug a managed application you can easily do so by executing the following steps
 
 1. Call `mscoree!CLRCreateInstance` to get an `ICLRMetaHost`
 2. Call `ICLRMetaHost.GetRuntime` to get an `ICLRRuntimeInfo`
