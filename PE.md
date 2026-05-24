@@ -7,8 +7,8 @@
     * [File Overviews](#file-overviews)
 * [PowerShell](#powershell)
     * [Opening PE Files](#opening-pe-files-1)
-    * [Finding PE Files](#finding-pe-files)
     * [Working With Headers](#working-with-headers-1)
+    * [Finding PE Files](#finding-pe-files)
     * [File Overviews](#file-overviews-1)
 
 ## Introduction
