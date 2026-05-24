@@ -1,3 +1,7 @@
+* [Introduction](#introduction)
+* [C#](#c)
+* [PowerShell](#powershell)
+
 ## Introduction
 
 In .NET Framework, when you want to debug a managed application you can easily do so by executing the following steps
