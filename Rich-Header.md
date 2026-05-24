@@ -1,3 +1,7 @@
+* [Introduction](#introduction)
+* [C#](#c)
+* [PowerShell](#powershell)
+
 ## Introduction
 
 In Visual Studio 97 SP3 (Visual C++ 5.0) began secretly emitting "product information" in their `*.obj` files, which would automatically be incorporated into the resulting `*.exe` in an area between the DOS Stub and `IMAGE_NT_HEADERS` entity. Since the existence of this information has never been officially documented by Microsoft, it has become colloquially referred to as "Rich Header" information.
@@ -61,3 +65,22 @@ if (productInfo != null)
 
 ## PowerShell
 
+**Note: This section describes functionality that is only present in PESpy 0.1.1+**
+
+The exports of a PE File can be enumerated via the `Get-RichHeader` cmdlet
+
+```powershell
+Get-RichHeader -Path kernel32.dll
+
+ProdId                 BuildId   CompID Count ProductInfo
+------                 -------   ------ ----- -----------
+prodidImplib1400         30795 16873547     4 Import 14.30.30795, VS 2022 17.0 PSDK
+prodidImplib900          30729  9664521   203 Import 9.0.30729, VS 2008 9.0 SP1
+prodidImport0                0    65536  1341 Import (No Version)
+prodidUtc1900_C          30795 17070155    10 C, C2 19.30.30795, VS 2022 17.0 PSDK
+prodidExport1400         30795 16808011     1 Export 14.30.30795, VS 2022 17.0 PSDK
+prodidMasm1400           30795 17004619     5 ASM, MASM 14.30.30795, VS 2022 17.0 PSDK
+prodidUtc1900_POGO_O_C   30795 17659979   208 C, C2, POGO_O 19.30.30795, VS 2022 17.0 PSDK
+prodidCvtres1400         30795 16742475     1 CVTRES 14.30.30795, VS 2022 17.0 PSDK
+prodidLinker1400         30795 16939083     1 LINK 14.30.30795, VS 2022 17.0 PSDK
+```
