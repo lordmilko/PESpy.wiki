@@ -67,7 +67,7 @@ if (productInfo != null)
 
 **Note: This section describes functionality that is only present in PESpy 0.1.1+**
 
-The exports of a PE File can be enumerated via the `Get-RichHeader` cmdlet
+The Rich Header items of a PE File can be enumerated via the `Get-RichHeader` cmdlet
 
 ```powershell
 Get-RichHeader -Path kernel32.dll
