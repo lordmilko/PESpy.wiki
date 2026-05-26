@@ -162,6 +162,12 @@ Get-PEFile -Index "coreclr.pdb/75099299D3D948A68B594FC4439DFA521/coreclr.pdb"
 
 PESpy will automatically attempt to locate the file with the specified index on your symbol server, downloading it from `msdl.microsoft.com` if necessary.
 
+All files matching a specified wildcard expression in a remote process can be read by specifying the `-ProcessId` parameter
+
+```powershell
+C:\> Get-PEFile -ProcessId 1001 *ntdll*
+```
+
 ### Working With Headers
 
 `Get-PEFile` returns a `PEFile` object. As such, its usage is identical to the C# API described above
