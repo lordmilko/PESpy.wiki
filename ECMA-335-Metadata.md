@@ -19,7 +19,7 @@ The following table lists the differences between how `System.Reflection.Metadat
 | Strings cannot be used without forcing an allocation | **Strings can be peeked as a `FixedUtf16String` allocation free** |
 | ECMA 335 internals (tables, coded indices, header types, etc) are abstracted away from you | **ECMA 335 internals are exposed to you. You will see the data exactly as it exists on disk** |
 | An empty collection of elements is provided for metadata tables that weren't present | **Metadata tables that weren't present are listed as being `null`** |
-| Collections cannot be index into | **Collections can be index into**
+| Collections cannot be index into | **Collections can be indexed into**
 | Collections yield metadata handles | **Collections yield metadata rows** |
 | **EnC is properly supported** | EnC is not yet tested/supported |
 | Metadata tokens are extremely hard to work with | **Metadata tokens are very easy to work with** |
