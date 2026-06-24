@@ -12,8 +12,10 @@ The following table lists the differences between how `System.Reflection.Metadat
 
 | System.Reflection.Metadata | PESpy
 |----------------------------|-----------------------------------
-| **Super high performance, everything is super optimized to workaround JIT quirks, etc. Everything is pay for play, structs are as small as they possibly can be** | Performance is sacrificed for the sake of convenience. `StringIndex` types carry around a reference to the `StringHeap` for an improved debugger display, etc |
-| Zero ergonomics. You can't see what any handle or metadata row represents in the debugger without writing a bunch of code first | **Super high ergonomics. The entire hierarchy of a type can be explored in all directions directly from within the debugger**
+| **Super high performance, everything is super optimized to workaround JIT quirks, etc. Everything is pay for play, structs are as small as they possibly can be** | Performance is sacrificed for the sake of convenience/conformance to PESpy's design goals. `StringIndex` types carry around a reference to the `StringHeap` for an improved debugger display, etc |
+| Zero allocation metadata rows | Zero allocation metadata rows |
+| Zero ergonomics. You can't see what any handle or metadata row represents in the debugger without writing a bunch of code first | **Super high ergonomics. The entire hierarchy of a type can be explored in all directions directly from within the debugger**  |
+| Zero debugger displays | Complex debugger displays, including complex signatures like type/method specs and custom attributes |
 | Strings cannot be used without forcing an allocation | **Strings can be peeked as a `FixedUtf16String` allocation free** |
 | ECMA 335 internals (tables, coded indices, header types, etc) are abstracted away from you | **ECMA 335 internals are exposed to you. You will see the data exactly as it exists on disk** |
 | An empty collection of elements is provided for metadata tables that weren't present | **Metadata tables that weren't present are listed as being `null`** |
